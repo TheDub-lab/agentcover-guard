@@ -1,0 +1,15 @@
+{
+  "origin": "journey \"Story: Decide an agent action\" / \"The guard can allow, hold and deny an action\"",
+  "seed": 1,
+  "trace": [
+    [
+      "guard",
+      {
+        "type": "approve",
+        "id": 1,
+        "yes": true,
+        "by": "Agent"
+      }
+    ]
+  ]
+}

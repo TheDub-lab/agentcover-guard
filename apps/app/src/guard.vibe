@@ -1,0 +1,15 @@
+// spec/app/index.md, "Story: Decide an agent action"; spec/app/index.md, "Story: Approve a costly action"; spec/app/index.md, "Story: Stop the guard and keep receipts"
+import { Machine, decodeSender, stored } from "../gen/app.effect.vibe"
+
+export const guard = stored("guard")
+
+export effect function receive(input: unknown, sender: unknown) {
+  const machine = try Machine
+  const by = try decodeSender(sender)
+  return try machine.receive(input, by)
+}
+
+export effect function current() {
+  const machine = try Machine
+  return try machine.get()
+}

@@ -1,0 +1,35 @@
+// spec/app/index.md, "Story: Decide an agent action"; spec/app/index.md, "Story: Approve a costly action"; spec/app/index.md, "Story: Stop the guard and keep receipts"
+import { assert, layer } from "@effect/vitest"
+import * as KeyValueStore from "effect/persistence/KeyValueStore"
+import { current, guard, receive } from "../src/guard.vibe"
+
+effect function reopened() {
+  provide Layer.fresh(guard) { return try current() }
+}
+
+layer(KeyValueStore.layerMemory)((it) => {
+  it.effect("Decide, approve, spend, then halt, across a reload", () => effect {
+    provide guard {
+      try receive({ type: "propose", verb: "api_call", target: "search", cents: 100 }, "Agent")
+      try receive({ type: "propose", verb: "payment", target: "merchant", cents: 600 }, "Agent")
+      try receive({ type: "approve", id: 1, yes: true }, "Agent")
+      try receive({ type: "approve", id: 1, yes: true }, "Operator")
+      try receive({ type: "advance", at: 2 }, "Clock")
+      try receive({ type: "execute", id: 1 }, "Agent")
+      try receive({ type: "execute", id: 1 }, "Agent")
+      try receive({ type: "propose", verb: "api_call", target: "admin", cents: 100 }, "Agent")
+      try receive({ type: "halt" }, "Operator")
+      try receive({ type: "propose", verb: "api_call", target: "search", cents: 100 }, "Agent")
+      const again = try current()
+      const last = again.receipts[again.receipts.length - 1]
+      try (try KeyValueStore.KeyValueStore).set("guard", JSON.stringify({ mode: "Open", now: 0, spent: -1, nextToken: 1, tokens: {}, receipts: [] }))
+      const negative = reopened() catch (error) => error._tag
+      try (try KeyValueStore.KeyValueStore).set("guard", JSON.stringify({ mode: "Broken", now: 0, spent: 0, nextToken: 1, tokens: {}, receipts: [] }))
+      const invalid = reopened() catch (error) => error._tag
+      try Effect.try(() => assert.deepStrictEqual(
+        [again.mode, again.now, again.spent, again.receipts.length, last.verdict, last.cause, negative, invalid],
+        ["Halted", 2, 700, 9, "Deny", "Halted", "NotAState", "NotAState"],
+      ))
+    }
+  })
+})

@@ -1,0 +1,137 @@
+{
+  "version": 1,
+  "specs": {
+    "spec/app/echo.md": {
+      "@document": [
+        "1459a4acfd58"
+      ],
+      "## Story: Record a decision": [
+        "061544bd93c1"
+      ],
+      "Story: Record a decision / A receipt names the sender, the proposed action, the decision and its cause": [
+        "e3b0c44298fc",
+        "738559073e3a"
+      ],
+      "Story: Record a decision / A receipt links to the receipt before it": [
+        "e3b0c44298fc",
+        "edf8ffa3133c",
+        "22f7c3216d51"
+      ]
+    },
+    "spec/app/tally.md": {
+      "@document": [
+        "632bd23341e9"
+      ],
+      "## Story: Bind an approval to one action": [
+        "e3b0c44298fc"
+      ],
+      "Story: Bind an approval to one action / A token is bound to one exact intent, one expiry and one lifecycle state": [
+        "e3b0c44298fc",
+        "dbdbb6bdfe4e"
+      ],
+      "Story: Bind an approval to one action / A cleared token is ready only for its exact intent and only before expiry": [
+        "e3b0c44298fc",
+        "348a4cb7eb9c",
+        "a1e3aa0b767a"
+      ]
+    },
+    "spec/app/words.md": {
+      "@document": [
+        "ebf5cff63a08"
+      ],
+      "## Story: Classify an attempted action": [
+        "5f65228d7d54"
+      ],
+      "Story: Classify an attempted action / A policy lists the verbs and targets allowed, the targets forbidden, and three integer caps": [
+        "e3b0c44298fc",
+        "27579e3087b8"
+      ],
+      "Story: Classify an attempted action / A forbidden target outranks every allow rule": [
+        "e3b0c44298fc",
+        "a0b34b41ea93",
+        "5c6bdfbd7dc0"
+      ],
+      "Story: Classify an attempted action / Cost, budget and approval are checked in that order": [
+        "e3b0c44298fc",
+        "5461c4a059ec",
+        "3dc6bebd95c1"
+      ]
+    },
+    "spec/app/index.md": {
+      "@document": [
+        "3e92a2eb0222"
+      ],
+      "## Story: Decide an agent action": [
+        "8eefc1c5b9e0"
+      ],
+      "Story: Decide an agent action / A guard holds one clock, one spend total, approval tokens and a receipt chain": [
+        "bb8645032750",
+        "7062fa7bc374",
+        "b64f878d3c8e"
+      ],
+      "Story: Decide an agent action / Only listed verbs and allowed, non-forbidden targets can proceed": [
+        "21881d6af1c5",
+        "74cc000da794",
+        "189be0a80b08"
+      ],
+      "Story: Decide an agent action / An allowed action spends its declared cents once": [
+        "e3b0c44298fc",
+        "03b5468ab5e1",
+        "d11c1d6da407"
+      ],
+      "Story: Decide an agent action / Every step adds at most one linked receipt": [
+        "e3b0c44298fc",
+        "d8bbfcd126b5",
+        "a2072b838204"
+      ],
+      "Story: Decide an agent action / The guard can allow, hold and deny an action": [
+        "e3b0c44298fc",
+        "addc04372e90",
+        "a2072b838204"
+      ],
+      "## Story: Approve a costly action": [
+        "24868b894fc0"
+      ],
+      "Story: Approve a costly action / An operator can clear a token, but an agent cannot approve for itself": [
+        "8fcfc5e93077",
+        "771f06009158",
+        "a2072b838204"
+      ],
+      "Story: Approve a costly action / A cleared token is spent once, for its exact intent, before expiry": [
+        "f48ec43eb9d4",
+        "46e86ba5f821",
+        "93cf4d7730e2"
+      ],
+      "Story: Approve a costly action / Time moves only forward": [
+        "e3b0c44298fc",
+        "492ee6a92755",
+        "a2072b838204"
+      ],
+      "Story: Approve a costly action / The guard can grant, spend, expire and replay an approval": [
+        "e3b0c44298fc",
+        "5e5a3d0fe78c",
+        "a2072b838204"
+      ],
+      "## Story: Stop the guard and keep receipts": [
+        "5d930baacf13"
+      ],
+      "Story: Stop the guard and keep receipts / A kill switch stops the guard and cannot be undone": [
+        "de3daad03a58",
+        "da9b70161c57",
+        "a2072b838204"
+      ],
+      "Story: Stop the guard and keep receipts / The guard can be halted": [
+        "e3b0c44298fc",
+        "a11aadd4d908",
+        "a2072b838204"
+      ]
+    },
+    "spec/index.md": {
+      "@document": [
+        "b4f1b3b07f62"
+      ]
+    }
+  },
+  "contracts": {},
+  "unproved": {}
+}
