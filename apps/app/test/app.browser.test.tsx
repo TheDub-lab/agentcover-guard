@@ -1,18 +1,18 @@
-import { Layer, ManagedRuntime } from "effect";
-import * as KeyValueStore from "effect/persistence/KeyValueStore";
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterAll, afterEach, beforeAll, expect, it, vi } from "vitest";
 import { page } from "vitest/browser";
 import { runModel } from "vibestack/testing";
 import * as guardModel from "../gen/app.ts";
-import type { Machine } from "../gen/app.effect.vibe";
 import { App } from "../src/App.tsx";
-import { guard, receive } from "../src/guard.vibe";
+import { receive } from "../src/guard.vibe";
+import { guardSession, type GuardSession } from "../src/session.ts";
+import { readGuardSession } from "../src/sessionId.ts";
 
-const opened: { container: HTMLDivElement; root: Root; runtime: ManagedRuntime.ManagedRuntime<Machine, unknown> }[] = [];
+const opened: { container: HTMLDivElement; root: Root; runtime: GuardSession["runtime"] }[] = [];
 const environment = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
 const previousActEnvironment = environment.IS_REACT_ACT_ENVIRONMENT;
+const previousWindowName = window.name;
 
 async function closeOpened() {
   for (const { container, root, runtime } of opened.splice(0)) {
@@ -24,7 +24,7 @@ async function closeOpened() {
 
 async function open() {
   await closeOpened();
-  const runtime = ManagedRuntime.make(Layer.provide(guard, KeyValueStore.layerStorage(() => localStorage)));
+  const { runtime } = await guardSession();
   const container = document.body.appendChild(document.createElement("div"));
   const root = createRoot(container);
   opened.push({ container, root, runtime });
@@ -34,12 +34,13 @@ async function open() {
 
 async function cleanup() {
   await closeOpened();
+  sessionStorage.clear();
   localStorage.clear();
+  window.name = previousWindowName;
 }
 
 function storedGuard(): unknown {
-  const raw = localStorage.getItem("guard");
-  return raw === null ? guardModel.initial : JSON.parse(raw) as unknown;
+  return readGuardSession() ?? guardModel.initial;
 }
 
 beforeAll(() => { environment.IS_REACT_ACT_ENVIRONMENT = true; });
@@ -60,7 +61,57 @@ it("Decide, approve, spend, then halt (spec/app/index.md, \"Story: Decide an age
   await runtime.runPromiseExit(receive({ type: "halt" }, "Operator"));
   await runtime.runPromiseExit(receive({ type: "propose", verb: "api_call", target: "search", cents: 100 }, "Agent"));
   await expect.poll(storedGuard).toMatchObject({ mode: "Halted", now: 2, spent: 700, nextToken: 2, tokens: {}, receipts: Array.from({ length: 9 }, () => ({})) });
+  const halted = readGuardSession();
+  if (halted === undefined) throw new Error("guard was not persisted");
+  await closeOpened();
+  await open();
+  await expect.poll(storedGuard).toMatchObject({ mode: "Halted", now: 2, spent: 700, nextToken: 2, tokens: {}, receipts: Array.from({ length: 9 }, () => ({})) });
+  await expect.poll(() => page.getByLabelText("Mode").element().textContent).toBe("Halted");
   await expect.element(page.getByRole("alert")).not.toBeInTheDocument();
+  window.name = "";
+  await open();
+  await expect.poll(storedGuard).toMatchObject({ mode: "Halted", now: 2, spent: 700, nextToken: 2, tokens: {}, receipts: Array.from({ length: 9 }, () => ({})) });
+  expect(window.name).toMatch(/^agentcover:session:/);
+  await expect.element(page.getByRole("alert")).not.toBeInTheDocument();
+  await closeOpened();
+  sessionStorage.clear();
+  localStorage.setItem("guard", JSON.stringify(halted));
+  await open();
+  await expect.poll(storedGuard).toMatchObject({ mode: "Halted", now: 2, spent: 700, nextToken: 2, tokens: {}, receipts: Array.from({ length: 9 }, () => ({})) });
+  expect(localStorage.getItem("guard")).toBeNull();
+  await closeOpened();
+  sessionStorage.clear();
+  localStorage.setItem("guard", "{");
+  await open();
+  expect(localStorage.getItem("guard")).toBe("{");
+});
+
+// spec/app/index.md, "Story: Stop the guard and keep receipts"
+it("Starts a fresh guard in a duplicated tab (spec/app/index.md, \"Story: Stop the guard and keep receipts\")", async () => {
+  const runtime = await open();
+  await runtime.runPromiseExit(receive({ type: "halt" }, "Operator"));
+  const original = await guardSession();
+  const state = original.read();
+  if (state === undefined) throw new Error("guard was not persisted");
+  const duplicate = window.open("about:blank", "_blank");
+  expect(duplicate).not.toBeNull();
+  duplicate!.name = window.name;
+  duplicate!.sessionStorage.setItem(original.key, JSON.stringify(state));
+  try {
+    const fresh = await guardSession(duplicate!);
+    expect(fresh.key).not.toBe(original.key);
+    expect(fresh.read()).toBeUndefined();
+    expect(duplicate!.sessionStorage.getItem(original.key)).toBeNull();
+    expect(original.read()).toMatchObject({ mode: "Halted" });
+    await fresh.runtime.runPromiseExit(receive({ type: "halt" }, "Operator"));
+    await fresh.runtime.dispose();
+    const reloaded = await guardSession(duplicate!);
+    expect(reloaded.key).toBe(fresh.key);
+    expect(reloaded.read()).toMatchObject({ mode: "Halted" });
+    await reloaded.runtime.dispose();
+  } finally {
+    duplicate!.close();
+  }
 });
 
 // spec/app/index.md, "Story: Stop the guard and keep receipts"

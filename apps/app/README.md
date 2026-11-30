@@ -1,6 +1,6 @@
 # @repo/app
 
-AgentCover guard demo: an agent action is allowed, held for approval, or denied by one policy; spend, approval tokens, the kill switch and the receipt chain are kept in the spec-backed machine.
+AgentCover guard demo: an agent action is allowed, held for approval, or denied by one policy; spend, approval tokens, the kill switch and the receipt chain are kept in the spec-backed machine. The guard is saved in `sessionStorage` under a per-tab id, so a reload keeps that tab's state while a new or duplicated tab starts fresh.
 
 Its requirements are [`spec/app/`](../../spec/app/index.md), in the one spec tree at the repository root. `pnpm check` there generates `gen/app.ts`, `gen/app.effect.vibe` and `gen/app.react.ts` here, one module per spec it imports beside them, and checks this package's types, proofs, tests and traces (SPEC.md, "One spec tree").
 
